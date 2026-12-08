@@ -801,4 +801,6 @@ body.ic-con-barra .js-notification-cookie-private.notification-fixed-bottom { bo
    El precio de la reapertura se decide con el costo del barco (04_negocio/PRECIO_Y_PROMOS_A_DECIDIR.md). */
 #single-product .js-price-container,
 .js-item-product .product-item-price-container,
-.quickshop-price { display: none !important; }
+.js-item-product .js-payment-discount-price-product-container,
+.js-item-product .product-item-installments,
+.quickshop-price, .quickshop-discount-container { display: none !important; }
