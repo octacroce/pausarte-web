@@ -9,6 +9,10 @@
      reglas de [data-ic-promos] (= laminas_config.json = las promos del panel). Ver PACKS_19_DISENOS.md.
    - "Probalo acá": la lámina sin raspar en un canvas arriba de la terminada; se raspa con el dedo o el mouse.
    - Barra fija de compra en el celu, aviso de "agregado" con "Ver carrito", "Ayuda" en el menú y cookies como pastilla.
+   - PAUSA (8/12, IC_CONFIG.pausa, sale de laminas_config.json → pausa): la tienda es vidriera. En la ficha, en lugar de
+     los packs, el aviso ("La primera tanda está en camino", Instagram, WhatsApp) y los 19 diseños como muestra (sin
+     agregar); la barra del celu lleva a Instagram; y cualquier envío del formulario de compra (o del carrito) se frena.
+     El stock en 0 (pausa_stock_8-12.py) ya lo frena del lado de Tienda Nube: esto es la segunda llave.
    Se carga desde templates/layout/cart_drawer.json (todas las páginas). Lo copia armar_tienda_tn.py al repo público.
    Fuente: proyectos/pausarte/03_web/fuentes/pausarte.js (el prefijo "ic"/"IC_" quedó de la tienda anterior; no se ve). */
 (() => {
@@ -17,12 +21,15 @@
   window.IC_LISTO = true;
   const C = window.IC_CONFIG || {};
   const WA = C.whatsapp || "5492215231153";
+  const PAUSA = C.pausa || null;
+  window.IC_PAUSA = !!PAUSA;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const limpio = s => (s || "").replace(/\s+/g, " ").trim();
   const raiz = document.documentElement;
   const dormir = ms => new Promise(r => setTimeout(r, ms));
   raiz.classList.add("ic-js");
+  if (PAUSA) raiz.classList.add("ic-pausa");
 
   /* ---------- Producto actual -> secciones propias ---------- */
   function productoActual() {
@@ -392,7 +399,51 @@
     $$(".ic-compra, .ic-cierre__compra").forEach(x => x.classList.toggle("ic-agregando", est.agregando));
   }
 
+  /* ---------- PAUSA: el aviso en la ficha (donde iba la compra) y los diseños como muestra ---------- */
+  const IG_SVG = '<svg class="ic-i" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>' +
+    '<path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg>';
+  const WA_CONSULTA = `https://wa.me/${WA}?text=${encodeURIComponent("¡Hola! Tengo una consulta sobre las láminas de Pausarte")}`;
+  function pausaFicha() {
+    const ficha = $("#single-product");
+    if (!ficha) return;
+    let caja = $(".ic-pausa-ficha", ficha);
+    if (!caja) {
+      caja = document.createElement("div");
+      caja.className = "ic-pausa-ficha";
+      caja.innerHTML = '<div class="ic-aviso">' +
+        (PAUSA.etiqueta ? `<p class="ic-aviso__etiqueta">${esc(PAUSA.etiqueta)}</p>` : "") +
+        `<p class="ic-aviso__t">${esc(PAUSA.titulo || "")} <span>${esc(PAUSA.titulo_oro || "")}</span></p>` +
+        (PAUSA.texto ? `<p class="ic-aviso__x">${esc(PAUSA.texto)}</p>` : "") +
+        '<div class="ic-aviso__acciones">' +
+        `<a class="ic-btn ic-btn--oro" href="${esc(PAUSA.instagram || "https://www.instagram.com/pausarte.oficial/")}" target="_blank" rel="noopener">${IG_SVG}Seguinos en Instagram</a>` +
+        `<a class="ic-link" href="${esc(WA_CONSULTA)}" target="_blank" rel="noopener">¿Una duda? Escribinos por WhatsApp</a>` +
+        "</div></div>";
+      const form = $("#product_form", ficha);
+      const ancla = form || $(".js-price-container", ficha) || $(".js-product-name", ficha);
+      if (!ancla) return;
+      if (form) form.before(caja); else ancla.after(caja);
+      // la descripción del producto (viene de Tienda Nube) cierra con la promo: en pausa no se puede usar
+      $$(".js-product-description p", ficha).filter(p => /llevando\s+\d+\s*,?\s*pag[aá]s\s+\d+/i.test(p.textContent)).forEach(p => { p.style.display = "none"; });
+    }
+    // la muestra: los 19 diseños de la lista escondida del cierre (solo en la ficha de las láminas)
+    if ($(".ic-muestra-ficha", caja)) return;
+    const fuente = $$("[data-ic-disenos]").find(ul => getComputedStyle(ul.closest(".ic") || ul).display !== "none");
+    if (!fuente) return;
+    const ds = $$("[data-diseno]", fuente).map(li => ({ nombre: li.getAttribute("data-diseno"), grupo: li.getAttribute("data-grupo") || "",
+                                                       img: ($("img", li) || { getAttribute: () => "" }).getAttribute("src") || "" }));
+    if (!ds.length) return;
+    const grupos = [];
+    ds.forEach(d => { let g = grupos.find(x => x.nombre === d.grupo); if (!g) grupos.push(g = { nombre: d.grupo, ds: [] }); g.ds.push(d); });
+    caja.insertAdjacentHTML("beforeend", `<div class="ic-muestra-ficha"><p class="ic-disenos-titulo">Los ${ds.length} diseños</p><div class="ic-disenos-grupos">` +
+      grupos.map(g => '<div class="ic-disenos-grupo">' + (g.nombre ? `<p class="ic-disenos-grupo__t">${esc(g.nombre)}</p>` : "") +
+        '<div class="ic-diseno-opciones">' + g.ds.map(d => `<figure class="ic-diseno-fig" data-diseno="${esc(d.nombre)}">` +
+          (d.img ? `<img src="${esc(d.img)}" alt="Lámina ${esc(d.nombre)}" width="160" height="160" loading="lazy" decoding="async">` : "") +
+          `<figcaption>${esc(d.nombre)}</figcaption></figure>`).join("") + "</div></div>").join("") +
+      '</div><p class="ic-disenos-nota">Imágenes ilustrativas: el diseño final puede variar.</p></div>');
+  }
+
   function packs() {
+    if (PAUSA) return pausaFicha();
     if (est.agregando) return;
     const ctx = contextoPacks();
     if (!ctx) return;
@@ -500,10 +551,57 @@
     comprar("cierre");
   });
 
+  // PAUSA: ningún "agregar" ni envío de compra o del carrito llega a Tienda Nube (el stock en 0 es la primera llave)
+  if (PAUSA) {
+    const frenar = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+    document.addEventListener("submit", e => {
+      const f = e.target;
+      if (f && f.nodeName === "FORM" && (f.id === "product_form" || f.classList.contains("js-product-form") || /\/comprar\/?(\?|$)/.test(f.getAttribute("action") || ""))) frenar(e);
+    }, true);
+    document.addEventListener("click", e => {
+      if (e.target.closest && e.target.closest(".js-addtocart, .js-prod-submit-form, .js-quickshop-modal-open, .js-ajax-cart-submit")) frenar(e);
+    }, true);
+  }
+
   /* ---------- Barra fija de compra (celu) ---------- */
   const botonNativo = () => $("#product_form .js-addtocart");
   const precioNativo = () => sinCentavos(limpio($("#price_display")?.textContent));
+  // PAUSA: la barra dice el aviso y "Seguinos" lleva a Instagram; aparece al pasar el aviso de arriba
+  function barraPausa() {
+    if (!$("#single-product") || $(".ic-barra")) return;
+    const barra = document.createElement("div");
+    barra.className = "ic-barra ic-barra--pausa";
+    barra.setAttribute("aria-hidden", "true");
+    barra.innerHTML = `<div class="ic-barra__texto"><strong>${esc(limpio($(".js-product-name")?.textContent) || "Pausarte")}</strong>` +
+      `<span>${esc(PAUSA.barra || "")}</span></div>` +
+      `<a class="ic-barra__btn" href="${esc(PAUSA.instagram || "https://www.instagram.com/pausarte.oficial/")}" target="_blank" rel="noopener" tabindex="-1">Seguinos</a>`;
+    document.body.appendChild(barra);
+    const btn = $(".ic-barra__btn", barra);
+    let espera = false;
+    const revisar = () => {
+      espera = false;
+      const aviso = $(".ic-pausa-ficha .ic-aviso");
+      const ra = aviso && aviso.getBoundingClientRect();
+      const arriba = !!ra && ra.bottom < 0;
+      const otro = $$(".ic-pausa-cierre, .section-footer").some(el => {
+        const r = el.getBoundingClientRect();
+        return r.height > 0 && r.top < window.innerHeight && r.bottom > 0;
+      });
+      const ver = arriba && !otro;
+      // el WhatsApp flotante se corre mientras se ve el aviso (ya trae su link)
+      document.body.classList.toggle("ic-wa-espera", !!ra && window.innerWidth < 980 && ra.bottom > 0 && ra.top < window.innerHeight);
+      barra.classList.toggle("ic-visible", ver);
+      barra.setAttribute("aria-hidden", String(!ver));
+      btn.tabIndex = ver ? 0 : -1;
+      document.body.classList.toggle("ic-con-barra", ver);
+    };
+    window.addEventListener("scroll", () => { if (!espera) { espera = true; requestAnimationFrame(revisar); } }, { passive: true });
+    window.addEventListener("resize", revisar);
+    revisar();
+  }
+
   function barraFija() {
+    if (PAUSA) return barraPausa();
     const boton = botonNativo();
     if (!boton || $(".ic-barra")) return;
     const barra = document.createElement("div");
@@ -560,8 +658,9 @@
     const cuerpo = $("#nav-hamburger > .modal-body");
     if (!cuerpo || $(".ic-menu-extra", cuerpo)) return;
     cuerpo.insertAdjacentHTML("beforeend", '<div class="ic-menu-extra"><p>Ayuda</p>' +
-      `<a href="/#como-comprar">Cómo comprar ${FLECHA}</a>` +
+      (PAUSA ? "" : `<a href="/#como-comprar">Cómo comprar ${FLECHA}</a>`) +
       `<a href="/#preguntas">Preguntas frecuentes ${FLECHA}</a>` +
+      (PAUSA ? `<a href="${esc(PAUSA.instagram || "https://www.instagram.com/pausarte.oficial/")}" target="_blank" rel="noopener">Seguinos en Instagram ${FLECHA}</a>` : "") +
       `<a href="https://wa.me/${WA}" target="_blank" rel="noopener">Escribinos por WhatsApp ${FLECHA}</a></div>`);
   }
 
@@ -571,7 +670,7 @@
     const revisar = () => {
       espera = null;
       const zona = window.innerHeight - 70;
-      const tapa = $$(".ic-hero .ic-botones, #product_form .product-actions, .ic-compra, .ic-cierre__compra").some(el => {
+      const tapa = $$(".ic-hero .ic-botones, .ic-aviso__acciones, #product_form .product-actions, .ic-compra, .ic-cierre__compra").some(el => {
         const r = el.getBoundingClientRect();
         return r.height > 0 && r.bottom > zona && r.top < window.innerHeight;
       });

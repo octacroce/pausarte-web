@@ -1,5 +1,5 @@
 /* Pausarte en Tienda Nube (Ipanema). Generado por proyectos/pausarte/03_web/armar_tienda_tn.py:
-   fuentes/pausarte.css (bloques de Código, acotado a .ic) + fuentes/nativo.css (partes nativas del tema). */
+   fuentes/pausarte.css (bloques de Código, acotado a .ic) + fuentes/nativo.css (partes nativas del tema) + fuentes/pausa.css (PAUSA: laminas_config.json → pausa.activa). */
 /* ============================================================================
    Pausarte · estilos de marca de los bloques de Código (todo acotado a .ic; el prefijo "ic" quedó de la tienda anterior
    y no se ve). Vista previa y tienda usan este mismo archivo: en la tienda va dentro de css/pausarte-tn.css
@@ -729,3 +729,76 @@ body.ic-con-barra .js-notification-cookie-private.notification-fixed-bottom { bo
 .ic-barra__texto span { font-size: 15px; font-weight: 800; color: var(--ic-carbon); }
 .ic-barra__btn { flex: none; min-height: 48px; padding: 0 20px; border: 0; border-radius: var(--ic-r); background: var(--ic-carbon); color: var(--ic-crema); font: 600 15.5px/1 var(--ic-texto); cursor: pointer; }
 @media (min-width: 980px) { .ic-barra { display: none; } }
+
+
+/* ============================================================================
+   Pausarte · PAUSA (8/12/2026, usuario: "la tienda queda con pausa"). La mercadería viene por barco y llega hacia fines
+   de febrero: la tienda queda de VIDRIERA (se ven los diseños, no se compra).
+   Este archivo entra en pausarte-tn.css SOLO con laminas_config.json → pausa.activa = true (armar_tienda_tn.py css).
+   Con activa = false no se sube y la tienda vuelve a ser la de siempre.
+   El stock de las 19 variantes está en 0 por API (pausa_stock_8-12.py), así que Tienda Nube ya frena la compra; acá se
+   esconde lo nativo que quedaría a la vista ("Sin stock", el botón deshabilitado, el carrito) y se viste el aviso que
+   arman las plantillas (portada y cierre de la ficha) y pausarte.js (arriba en la ficha y la barra del celu).
+   ============================================================================ */
+
+/* ---------- Compra nativa fuera de la vista ----------
+   Variantes, "− 1 +", botón ("Sin stock"), mensaje de agregado, calculador de envío, cuotas, transferencia, envío gratis,
+   la tabla de promos y los avisos de compra (envíos, pagos, arrepentimiento: hablan de comprar). */
+#single-product #product_form,
+#single-product .js-added-to-cart-product-message,
+#single-product .product-shipping-wrapper,
+#single-product .js-payment-discount-price-product-container,
+#single-product .js-product-payments-container,
+#single-product .js-free-shipping-minimum-message,
+#single-product .js-product-promo-container,
+#single-product .product-purchase-info,
+#single-product .product-stock-alert,
+#single-product .js-stock-label-private { display: none !important; }
+/* El carrito: el ícono del encabezado y el aviso de "agregado" (no hay nada para comprar) */
+.js-cart-container, .js-notification-cart { display: none !important; }
+/* Tarjetas de producto (categoría, búsqueda, 404): sin el "+" y con "En camino" en lugar de "Sin stock" */
+.js-item-product .product-item-quick-shop-container { display: none !important; }
+.js-item-product .js-stock-label-private { font-size: 0 !important; background: var(--ic-oro) !important; color: var(--ic-carbon) !important; }
+.js-item-product .js-stock-label-private::before { content: "En camino"; font: 700 11.5px/1 var(--ic-texto); letter-spacing: .02em; }
+
+/* ---------- El aviso: en la portada (hero) y arriba en la ficha (lo pone pausarte.js donde iba la compra) ---------- */
+.ic-aviso { display: grid; gap: 8px; padding: 20px; border-radius: var(--ic-r); background: var(--ic-carbon); color: var(--ic-crema); font-family: var(--ic-texto); text-align: left; }
+.ic-aviso__etiqueta { justify-self: start; margin: 0; padding: 6px 10px; border-radius: var(--ic-r); background: var(--ic-oro); color: var(--ic-carbon); font: 800 12px/1 var(--ic-texto); letter-spacing: .1em; text-transform: uppercase; }
+.ic-aviso__t { margin: 4px 0 0; font: 900 clamp(1.4rem, 6vw, 1.8rem)/1.06 var(--ic-titulo); letter-spacing: -.01em; color: var(--ic-crema); text-wrap: balance; }
+.ic-aviso__t span { color: var(--ic-oro); }
+.ic-aviso__x { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ic-gris-claro); max-width: 36em; }
+.ic-aviso__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 10px; }
+.ic-aviso a.ic-btn { text-decoration: none; }
+.ic-aviso .ic-link { color: var(--ic-crema); }
+.ic-aviso .ic-i { width: 20px; height: 20px; }
+.ic-aviso--hero { margin-top: 28px; background: rgba(243, 240, 234, .06); border: 1px solid rgba(242, 193, 78, .5); }
+
+/* Ficha: el aviso + la muestra de los 19 diseños (sin "agregar": solo para mirar) */
+.ic-pausa-ficha { display: grid; gap: 14px; margin: 6px 0 18px; font-family: var(--ic-texto); color: var(--ic-carbon); }
+.ic-pausa-ficha .ic-aviso__acciones .ic-btn { width: 100%; }
+@media (min-width: 768px) { .ic-pausa-ficha .ic-aviso__acciones .ic-btn { width: auto; } }
+.ic-muestra-ficha { padding: 12px 10px; border: 1px solid var(--ic-linea); border-radius: var(--ic-r); background: var(--ic-papel); }
+@media (min-width: 576px) { .ic-muestra-ficha .ic-diseno-opciones { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 768px) { .ic-muestra-ficha .ic-diseno-opciones { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ic-diseno-fig { display: grid; align-content: start; gap: 4px; min-width: 0; margin: 0; padding: 3px 3px 6px; border: 1px solid rgba(29, 28, 26, .16); border-radius: var(--ic-r); background: #fff; text-align: center; }
+.ic-diseno-fig img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 2px; background: #0d0c0a; }
+.ic-diseno-fig figcaption { font: 700 12.5px/1.15 var(--ic-texto); color: var(--ic-carbon); overflow-wrap: normal; hyphens: none; }
+@media (max-width: 359px) { .ic-diseno-fig figcaption { font-size: 11.5px; } }
+
+/* Cierre de la ficha con el aviso (en lugar de los packs) */
+.ic-pausa-cierre__acciones { display: grid; gap: 10px; justify-items: start; }
+.ic-pausa-cierre__acciones .ic-btn { width: 100%; }
+.ic-pausa-cierre .ic-link { color: var(--ic-crema); }
+.ic-pausa-cierre .ic-link .ic-i { width: 20px; height: 20px; }
+@media (min-width: 1024px) { .ic-pausa-cierre__acciones .ic-btn { width: auto; min-width: 300px; } }
+
+/* Barra fija del celu: el aviso y "Seguinos" (Instagram) en lugar de "Agregar al carrito" */
+.ic-barra--pausa .ic-barra__texto span { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--ic-gris); }
+.ic-barra--pausa a.ic-barra__btn { display: inline-flex; align-items: center; justify-content: center; background: var(--ic-oro); color: var(--ic-carbon); text-decoration: none; }
+
+
+/* ---------- Sin precio mientras está en pausa (pausa.mostrar_precio = false) ----------
+   El precio de la reapertura se decide con el costo del barco (04_negocio/PRECIO_Y_PROMOS_A_DECIDIR.md). */
+#single-product .js-price-container,
+.js-item-product .product-item-price-container,
+.quickshop-price { display: none !important; }
