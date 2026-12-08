@@ -655,6 +655,14 @@ body { font-family: var(--ic-texto); color: var(--ic-carbon); background: var(--
    y se muestra el del pack elegido (.ic-precio-pack). Sin JS queda la compra nativa de siempre (de a una lámina). */
 .js-product-variants-group.ic-oculto { display: none !important; }
 html.ic-packs-activo #single-product .js-price-container .product-price-main { display: none; }
+/* 7/12 (usuario: "¿por qué pusiste envío gratis a partir de 50 mil, lo de 24 cuotas de 3 mil y eso?"): las líneas nativas
+   de arriba calculan todo para UNA lámina y repiten lo que ya dicen los packs. Con los packs a la vista se esconden:
+   precio con transferencia, cuotas máximas + 10% transferencia + "Ver más detalles", envío gratis desde $50.000 y la
+   tabla de promos ("¡LLEVÁ MÁS, PAGÁ MENOS!", 3x2 / 5x3, "No acumulable…"). Sin JS quedan como siempre. */
+html.ic-packs-activo #single-product .js-payment-discount-price-product-container,
+html.ic-packs-activo #single-product .js-product-payments-container,
+html.ic-packs-activo #single-product .js-free-shipping-minimum-message,
+html.ic-packs-activo #single-product .js-product-promo-container { display: none !important; }
 /* la cantidad la manejan los packs (cada diseño va de a 1): sin el "− 1 +" nativo, el botón a todo el ancho */
 html.ic-packs-activo #single-product .form-quantity-container { display: none; }
 html.ic-packs-activo #single-product .product-actions { grid-template-columns: minmax(0, 1fr) !important; }
