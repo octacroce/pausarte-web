@@ -363,7 +363,7 @@ body.ic-wa-espera .ic-wa { opacity: 0; visibility: hidden; transform: scale(.85)
 
 /* =============================== PAUSARTE (7/12) =============================== */
 
-/* ---------- Huecos: lo que todavía no existe (foto con el palito, video, reseñas, fecha de entrega) ----------
+/* ---------- Huecos: lo que todavía no existe (fotos reales, video, reseñas, fecha de entrega) ----------
    Se ven en la vista previa con su etiqueta. armar_tienda_tn.py NO arma las plantillas mientras quede un data-hueco
    (con --sin-huecos los saca), y las secciones con data-tn-omitir no van a la tienda. */
 .ic-hueco { position: relative; display: grid; place-content: center; gap: 8px; min-height: 180px; padding: 22px 18px; border: 2px dashed #C9A13F;
@@ -479,7 +479,7 @@ html:not(.ic-js) .ic-rasca__tapa-img { display: block; clip-path: inset(0 0 0 52
 .ic-diseno-btn img { aspect-ratio: 1; }
 @media (max-width: 359px) { .ic-diseno-opciones { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ic-diseno-btn__txt { font-size: 11.5px; } }
 
-/* ---------- Ficha técnica con el palito ---------- */
+/* ---------- Ficha técnica con el lápiz ---------- */
 .ic-detalle__medida { align-self: center; }
 
 /* ---------- Cómo se hace con fotos (portada): foto chica + texto en el celu; tres columnas en la compu ---------- */
@@ -506,20 +506,37 @@ html:not(.ic-js) .ic-rasca__tapa-img { display: block; clip-path: inset(0 0 0 52
 .ic-rato__foto.ic-hueco { border-radius: 0; min-height: 420px; }
 @media (min-width: 1024px) { .ic-rato__foto.ic-hueco { aspect-ratio: auto; height: 100%; min-height: 680px; } }
 
-/* ---------- 7/12, para publicar: fotos de ambiente (Flow, con el palito) con su leyenda ---------- */
+/* ---------- Fotos de ambiente con su leyenda (8/12: las premium con el lápiz de punta dorada, "Imagen ilustrativa") ---------- */
 .ic-regalo__foto { position: relative; }
-.ic-regalo__foto img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--ic-r); background: var(--ic-arena); }
+.ic-regalo__foto img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--ic-r); background: var(--ic-arena); }
 .ic-regalo__foto figcaption, .ic-rato__foto figcaption, .ic-duda .ic-ilus figcaption { position: absolute; right: 10px; bottom: 10px; margin: 0; padding: 5px 9px; border-radius: var(--ic-r);
   background: rgba(29, 28, 26, .78); color: var(--ic-crema); font: 500 12px/1.2 var(--ic-texto); letter-spacing: .02em; }
 .ic-duda .ic-ilus { position: relative; }
 .ic-duda .ic-ilus figcaption { bottom: 10px; }
 .ic-rato__foto { position: relative; }
-.ic-rato__foto img { object-position: 50% 62%; }
-@media (min-width: 576px) and (max-width: 1023px) { .ic-rato__foto img { object-position: 50% 66%; } }
+.ic-rato__foto img { object-position: 55% 60%; }
+@media (min-width: 576px) and (max-width: 1023px) { .ic-rato__foto img { object-position: 50% 68%; } }
 .ic-video__marco img { width: 100%; height: 100%; object-fit: cover; }
 .ic-duda__abanico { display: grid; place-items: center; aspect-ratio: 3 / 2; border-radius: var(--ic-r); background: var(--ic-lamina); overflow: hidden; }
 .ic-duda__abanico .ic-abanico { width: 74%; margin: 0; }
 .ic-duda__abanico .ic-abanico img { aspect-ratio: 3 / 2; }
+
+/* =============================== 8/12: CALIDAD PREMIUM (como la grilla v2 de Instagram) ===============================
+   Fotos premium con el lápiz de punta dorada en lugar de las ilustraciones (abanico, pasos) y de las fotos de ambiente viejas. */
+/* Hero: una foto (París a medio raspar), derecha, con sombra profunda */
+.ic-hero__foto--premium img { aspect-ratio: 5 / 4; box-shadow: 0 34px 60px -30px rgba(0, 0, 0, .85), 0 0 0 1px rgba(243, 240, 234, .08); }
+@media (min-width: 1024px) { .ic-hero__foto.ic-hero__foto--premium { max-width: 580px; transform: none; } }
+/* Así se raspa (ficha): foto 4:5, sin el marco de celu */
+.ic-video.ic-video--foto { width: min(100%, 420px); }
+.ic-video--foto .ic-video__marco, .ic-uso--claro .ic-video--foto .ic-video__marco { aspect-ratio: 720 / 894; border: 0; border-radius: var(--ic-r);
+  background: var(--ic-lamina); box-shadow: 0 16px 28px -20px rgba(29, 28, 26, .55); }
+/* Qué trae (ficha): la lámina de Londres sin raspar + el lápiz; las cotas van justo a los bordes de la lámina de la foto
+   (medidos: 13,53 % a la izquierda, 13,73 % a la derecha, 8,08 % arriba y 14,80 % abajo) */
+.ic-medida--foto img { aspect-ratio: 1040 / 698; border-radius: var(--ic-r); box-shadow: none; }
+.ic-medida--foto .ic-medida__cota--ancho { left: calc(34px + (100% - 34px) * .1353); right: calc((100% - 34px) * .1373); }
+.ic-medida--foto .ic-medida__cota--alto { top: calc((100% - 34px) * .0808); bottom: calc(34px + (100% - 34px) * .148); }
+.ic-medida--foto figcaption { position: absolute; right: 8px; bottom: 40px; margin: 0; padding: 5px 9px; border-radius: var(--ic-r);
+  background: rgba(29, 28, 26, .78); color: var(--ic-crema); font: 500 12px/1.2 var(--ic-texto); letter-spacing: .02em; }
 
 
 /* ============================================================================
